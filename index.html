@@ -326,17 +326,23 @@
             // Generate random parent network with CIDR between /16 and /24
             const cidr = Math.floor(Math.random() * 9) + 16; // /16 to /24
             
-            // Generate appropriate network address based on CIDR
+            // Generate random IP in private ranges
             const firstOctet = Math.floor(Math.random() * 3);
-            let network;
+            let baseIp;
             
             if (firstOctet === 0) {
-                network = `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.0`;
+                baseIp = `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
             } else if (firstOctet === 1) {
-                network = `172.${16 + Math.floor(Math.random() * 16)}.${Math.floor(Math.random() * 256)}.0`;
+                baseIp = `172.${16 + Math.floor(Math.random() * 16)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
             } else {
-                network = `192.168.${Math.floor(Math.random() * 256)}.0`;
+                baseIp = `192.168.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
             }
+
+            // Convert to integer and mask it to get proper network address
+            const baseInt = ipToInt(baseIp);
+            const mask = (0xFFFFFFFF << (32 - cidr)) >>> 0;
+            const networkInt = (baseInt & mask) >>> 0;
+            const network = intToIp(networkInt);
 
             return { network, cidr };
         }

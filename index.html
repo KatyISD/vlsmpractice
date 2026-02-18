@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLSM Subnetting Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .problem-section {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .given-network {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .new-problem-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .new-problem-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .required-subnets {
+            margin-top: 15px;
+        }
+
+        .required-subnets h3 {
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .subnet-requirement {
+            background: white;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid #764ba2;
+            font-size: 1.05em;
+        }
+
+        .answer-section {
+            margin-top: 20px;
+        }
+
+        .subnet-answer-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .subnet-answer-card.correct {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .subnet-answer-card.incorrect {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .subnet-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-field label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .input-field input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-field input.correct {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .input-field input.incorrect {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .feedback {
+            font-size: 0.9em;
+            margin-top: 5px;
+            min-height: 20px;
+        }
+
+        .feedback.correct {
+            color: #10b981;
+        }
+
+        .feedback.incorrect {
+            color: #ef4444;
+        }
+
+        .check-answers-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            display: block;
+            margin: 30px auto;
+            transition: all 0.3s;
+        }
+
+        .check-answers-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .score-display.show {
+            display: block;
+        }
+
+        .score-display.perfect {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .score-display.good {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .score-display.needs-work {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .instructions {
+            background: #e0e7ff;
+            border-left: 5px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .problem-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 VLSM Subnetting Practice</h1>
+        <p class="subtitle">Variable Length Subnet Masking Challenge</p>
+
+        <div class="instructions">
+            <h3>📚 Instructions:</h3>
+            <ul>
+                <li>Calculate the network address, broadcast address, first usable IP, last usable IP, and CIDR for each subnet</li>
+                <li>Subnets are allocated from largest to smallest to minimize waste</li>
+                <li>Use VLSM to efficiently allocate address space</li>
+                <li>Enter IP addresses in dotted decimal notation (e.g., 192.168.1.0)</li>
+                <li>Enter CIDR as a number between 0-32 (e.g., 24)</li>
+            </ul>
+        </div>
+
+        <div class="problem-section">
+            <div class="problem-header">
+                <div class="given-network" id="givenNetwork"></div>
+                <button class="new-problem-btn" onclick="generateNewProblem()">🔄 New Problem</button>
+            </div>
+            <div class="required-subnets">
+                <h3>Required Subnets:</h3>
+                <div id="subnetRequirements"></div>
+            </div>
+        </div>
+
+        <div class="answer-section" id="answerSection"></div>
+
+        <button class="check-answers-btn" onclick="checkAnswers()">✓ Check My Answers</button>
+
+        <div class="score-display" id="scoreDisplay"></div>
+    </div>
+
+    <script>
+        let currentProblem = null;
+        let correctAnswers = null;
+
+        // Subnet name templates
+        const subnetNames = [
+            "Corporate Offices", "Manufacturing Floor", "Shipping/Receiving", "IoT Sensors",
+            "Guest WiFi", "Data Center", "R&D Department", "Warehouse", 
+            "Security Cameras", "VoIP Phones", "Sales Department", "Server Farm"
+        ];
+
+        function generateRandomNetwork() {
+            // Generate random parent network with CIDR between /16 and /24
+            const cidr = Math.floor(Math.random() * 9) + 16; // /16 to /24
+            
+            // Generate appropriate network address based on CIDR
+            const firstOctet = Math.floor(Math.random() * 3);
+            let network;
+            
+            if (firstOctet === 0) {
+                network = `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.0`;
+            } else if (firstOctet === 1) {
+                network = `172.${16 + Math.floor(Math.random() * 16)}.${Math.floor(Math.random() * 256)}.0`;
+            } else {
+                network = `192.168.${Math.floor(Math.random() * 256)}.0`;
+            }
+
+            return { network, cidr };
+        }
+
+        function generateSubnetRequirements() {
+            const numSubnets = Math.floor(Math.random() * 5) + 4; // 4 to 8 subnets
+            const requirements = [];
+            const usedNames = new Set();
+
+            // Generate host requirements (decreasing order)
+            const hostCounts = [
+                Math.floor(Math.random() * 500) + 200,  // 200-700
+                Math.floor(Math.random() * 200) + 100,  // 100-300
+                Math.floor(Math.random() * 100) + 40,   // 40-140
+                Math.floor(Math.random() * 50) + 20     // 20-70
+            ];
+
+            // Add more if needed
+            for (let i = 4; i < numSubnets; i++) {
+                hostCounts.push(Math.floor(Math.random() * 30) + 10); // 10-40
+            }
+
+            hostCounts.sort((a, b) => b - a); // Sort descending
+
+            for (let i = 0; i < numSubnets; i++) {
+                let name;
+                do {
+                    name = subnetNames[Math.floor(Math.random() * subnetNames.length)];
+                } while (usedNames.has(name));
+                usedNames.add(name);
+
+                requirements.push({
+                    name: name,
+                    hosts: hostCounts[i]
+                });
+            }
+
+            return requirements;
+        }
+
+        function ipToInt(ip) {
+            return ip.split('.').reduce((int, octet) => (int << 8) + parseInt(octet), 0) >>> 0;
+        }
+
+        function intToIp(int) {
+            return [
+                (int >>> 24) & 0xFF,
+                (int >>> 16) & 0xFF,
+                (int >>> 8) & 0xFF,
+                int & 0xFF
+            ].join('.');
+        }
+
+        function calculateCIDRForHosts(hosts) {
+            // Need hosts + 2 (network and broadcast)
+            const totalAddresses = hosts + 2;
+            const bits = Math.ceil(Math.log2(totalAddresses));
+            return 32 - bits;
+        }
+
+        function calculateSubnetSize(cidr) {
+            return Math.pow(2, 32 - cidr);
+        }
+
+        function calculateSubnetDetails(networkInt, cidr) {
+            const size = calculateSubnetSize(cidr);
+            const mask = (0xFFFFFFFF << (32 - cidr)) >>> 0;
+            
+            const network = networkInt & mask;
+            const broadcast = network + size - 1;
+            const firstUsable = network + 1;
+            const lastUsable = broadcast - 1;
+
+            return {
+                network: intToIp(network),
+                broadcast: intToIp(broadcast),
+                firstUsable: intToIp(firstUsable),
+                lastUsable: intToIp(lastUsable),
+                cidr: cidr,
+                nextNetwork: broadcast + 1
+            };
+        }
+
+        function calculateVLSM(parentNetwork, parentCIDR, requirements) {
+            let currentNetworkInt = ipToInt(parentNetwork);
+            const results = [];
+
+            for (const req of requirements) {
+                const cidr = calculateCIDRForHosts(req.hosts);
+                const details = calculateSubnetDetails(currentNetworkInt, cidr);
+                
+                results.push({
+                    name: req.name,
+                    hosts: req.hosts,
+                    ...details
+                });
+
+                currentNetworkInt = details.nextNetwork;
+            }
+
+            return results;
+        }
+
+        function generateNewProblem() {
+            const { network, cidr } = generateRandomNetwork();
+            const requirements = generateSubnetRequirements();
+
+            currentProblem = {
+                network,
+                cidr,
+                requirements
+            };
+
+            correctAnswers = calculateVLSM(network, cidr, requirements);
+
+            displayProblem();
+            createAnswerInputs();
+            hideScore();
+        }
+
+        function displayProblem() {
+            document.getElementById('givenNetwork').textContent = 
+                `Given Network: ${currentProblem.network}/${currentProblem.cidr}`;
+
+            const reqContainer = document.getElementById('subnetRequirements');
+            reqContainer.innerHTML = currentProblem.requirements.map(req => 
+                `<div class="subnet-requirement"><strong>${req.name}</strong> – ${req.hosts} hosts</div>`
+            ).join('');
+        }
+
+        function createAnswerInputs() {
+            const container = document.getElementById('answerSection');
+            container.innerHTML = correctAnswers.map((answer, index) => `
+                <div class="subnet-answer-card" id="card-${index}">
+                    <div class="subnet-title">${answer.name} (${answer.hosts} hosts)</div>
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label>Network Address:</label>
+                            <input type="text" id="network-${index}" placeholder="e.g., 192.168.1.0" />
+                            <div class="feedback" id="network-feedback-${index}"></div>
+                        </div>
+                        <div class="input-field">
+                            <label>First Usable Address:</label>
+                            <input type="text" id="first-${index}" placeholder="e.g., 192.168.1.1" />
+                            <div class="feedback" id="first-feedback-${index}"></div>
+                        </div>
+                        <div class="input-field">
+                            <label>Last Usable Address:</label>
+                            <input type="text" id="last-${index}" placeholder="e.g., 192.168.1.254" />
+                            <div class="feedback" id="last-feedback-${index}"></div>
+                        </div>
+                        <div class="input-field">
+                            <label>Broadcast Address:</label>
+                            <input type="text" id="broadcast-${index}" placeholder="e.g., 192.168.1.255" />
+                            <div class="feedback" id="broadcast-feedback-${index}"></div>
+                        </div>
+                        <div class="input-field">
+                            <label>CIDR (prefix length):</label>
+                            <input type="text" id="cidr-${index}" placeholder="e.g., 24" />
+                            <div class="feedback" id="cidr-feedback-${index}"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function checkAnswers() {
+            let totalFields = 0;
+            let correctFields = 0;
+
+            correctAnswers.forEach((answer, index) => {
+                const fields = [
+                    { id: 'network', correct: answer.network },
+                    { id: 'first', correct: answer.firstUsable },
+                    { id: 'last', correct: answer.lastUsable },
+                    { id: 'broadcast', correct: answer.broadcast },
+                    { id: 'cidr', correct: answer.cidr.toString() }
+                ];
+
+                let cardAllCorrect = true;
+
+                fields.forEach(field => {
+                    totalFields++;
+                    const input = document.getElementById(`${field.id}-${index}`);
+                    const feedback = document.getElementById(`${field.id}-feedback-${index}`);
+                    const userAnswer = input.value.trim();
+
+                    if (userAnswer === field.correct) {
+                        input.className = 'correct';
+                        feedback.className = 'feedback correct';
+                        feedback.textContent = '✓ Correct';
+                        correctFields++;
+                    } else {
+                        input.className = 'incorrect';
+                        feedback.className = 'feedback incorrect';
+                        feedback.textContent = `✗ Correct answer: ${field.correct}`;
+                        cardAllCorrect = false;
+                    }
+                });
+
+                const card = document.getElementById(`card-${index}`);
+                card.className = `subnet-answer-card ${cardAllCorrect ? 'correct' : 'incorrect'}`;
+            });
+
+            displayScore(correctFields, totalFields);
+        }
+
+        function displayScore(correct, total) {
+            const percentage = (correct / total) * 100;
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            
+            scoreDisplay.textContent = `Score: ${correct}/${total} (${percentage.toFixed(1)}%)`;
+            scoreDisplay.className = 'score-display show';
+
+            if (percentage === 100) {
+                scoreDisplay.className += ' perfect';
+                scoreDisplay.textContent += ' 🎉 Perfect!';
+            } else if (percentage >= 70) {
+                scoreDisplay.className += ' good';
+                scoreDisplay.textContent += ' 👍 Good job!';
+            } else {
+                scoreDisplay.className += ' needs-work';
+                scoreDisplay.textContent += ' 📖 Keep practicing!';
+            }
+
+            scoreDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideScore() {
+            document.getElementById('scoreDisplay').className = 'score-display';
+        }
+
+        // Generate initial problem on load
+        window.onload = generateNewProblem;
+    </script>
+</body>
+</html>

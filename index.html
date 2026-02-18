@@ -322,31 +322,6 @@
             "Security Cameras", "VoIP Phones", "Sales Department", "Server Farm"
         ];
 
-        function generateRandomNetwork() {
-            // Generate random parent network with CIDR between /16 and /24
-            const cidr = Math.floor(Math.random() * 9) + 16; // /16 to /24
-            
-            // Generate random IP in private ranges
-            const firstOctet = Math.floor(Math.random() * 3);
-            let baseIp;
-            
-            if (firstOctet === 0) {
-                baseIp = `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
-            } else if (firstOctet === 1) {
-                baseIp = `172.${16 + Math.floor(Math.random() * 16)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
-            } else {
-                baseIp = `192.168.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
-            }
-
-            // Convert to integer and mask it to get proper network address
-            const baseInt = ipToInt(baseIp);
-            const mask = (0xFFFFFFFF << (32 - cidr)) >>> 0;
-            const networkInt = (baseInt & mask) >>> 0;
-            const network = intToIp(networkInt);
-
-            return { network, cidr };
-        }
-
         function generateSubnetRequirements() {
             const numSubnets = Math.floor(Math.random() * 5) + 4; // 4 to 8 subnets
             const requirements = [];
@@ -354,15 +329,15 @@
 
             // Generate host requirements (decreasing order)
             const hostCounts = [
-                Math.floor(Math.random() * 500) + 200,  // 200-700
-                Math.floor(Math.random() * 200) + 100,  // 100-300
-                Math.floor(Math.random() * 100) + 40,   // 40-140
-                Math.floor(Math.random() * 50) + 20     // 20-70
+                Math.floor(Math.random() * 400) + 100,  // 100-500
+                Math.floor(Math.random() * 150) + 50,   // 50-200
+                Math.floor(Math.random() * 80) + 30,    // 30-110
+                Math.floor(Math.random() * 40) + 15     // 15-55
             ];
 
             // Add more if needed
             for (let i = 4; i < numSubnets; i++) {
-                hostCounts.push(Math.floor(Math.random() * 30) + 10); // 10-40
+                hostCounts.push(Math.floor(Math.random() * 25) + 10); // 10-35
             }
 
             hostCounts.sort((a, b) => b - a); // Sort descending
@@ -383,6 +358,62 @@
             return requirements;
         }
 
+        function calculateCIDRForHosts(hosts) {
+            // Need hosts + 2 (network and broadcast)
+            const totalAddresses = hosts + 2;
+            const bits = Math.ceil(Math.log2(totalAddresses));
+            return 32 - bits;
+        }
+
+        function calculateTotalAddressesNeeded(requirements) {
+            let total = 0;
+            for (const req of requirements) {
+                const cidr = calculateCIDRForHosts(req.hosts);
+                const size = Math.pow(2, 32 - cidr);
+                total += size;
+            }
+            return total;
+        }
+
+        function calculateParentCIDR(totalAddresses) {
+            // Find the smallest CIDR that can accommodate the total addresses
+            const bits = Math.ceil(Math.log2(totalAddresses));
+            return 32 - bits;
+        }
+
+        function generateRandomNetwork(requirements) {
+            // Calculate total addresses needed for all subnets
+            const totalAddresses = calculateTotalAddressesNeeded(requirements);
+            
+            // Calculate parent CIDR that can fit all subnets
+            let parentCIDR = calculateParentCIDR(totalAddresses);
+            
+            // Make sure parent CIDR is reasonable (not smaller than /16)
+            if (parentCIDR < 16) {
+                parentCIDR = 16;
+            }
+            
+            // Generate random IP in private ranges
+            const firstOctet = Math.floor(Math.random() * 3);
+            let baseIp;
+            
+            if (firstOctet === 0) {
+                baseIp = `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
+            } else if (firstOctet === 1) {
+                baseIp = `172.${16 + Math.floor(Math.random() * 16)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
+            } else {
+                baseIp = `192.168.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
+            }
+
+            // Convert to integer and mask it to get proper network address
+            const baseInt = ipToInt(baseIp);
+            const mask = (0xFFFFFFFF << (32 - parentCIDR)) >>> 0;
+            const networkInt = (baseInt & mask) >>> 0;
+            const network = intToIp(networkInt);
+
+            return { network, cidr: parentCIDR };
+        }
+
         function ipToInt(ip) {
             return ip.split('.').reduce((int, octet) => (int << 8) + parseInt(octet), 0) >>> 0;
         }
@@ -394,13 +425,6 @@
                 (int >>> 8) & 0xFF,
                 int & 0xFF
             ].join('.');
-        }
-
-        function calculateCIDRForHosts(hosts) {
-            // Need hosts + 2 (network and broadcast)
-            const totalAddresses = hosts + 2;
-            const bits = Math.ceil(Math.log2(totalAddresses));
-            return 32 - bits;
         }
 
         function calculateSubnetSize(cidr) {
@@ -447,8 +471,11 @@
         }
 
         function generateNewProblem() {
-            const { network, cidr } = generateRandomNetwork();
+            // Generate subnet requirements first
             const requirements = generateSubnetRequirements();
+            
+            // Generate parent network that can accommodate all subnets
+            const { network, cidr } = generateRandomNetwork(requirements);
 
             currentProblem = {
                 network,
